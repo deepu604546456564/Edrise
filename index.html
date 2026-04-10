@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edrise Elite | V5.1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        :root { --p-black: #050505; --p-white: #ffffff; }
+        body, html { margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; overflow: hidden; background: var(--p-black); color: white; }
+
+        /* OPTIMIZED PERFORMANCE LAYER */
+        .luxury-overlay { position: fixed; inset: 0; z-index: 9999; pointer-events: none; background: url('https://grainy-gradients.vercel.app/noise.svg'); opacity: 0.03; }
+
+        /* THE REVEAL ENGINE */
+        #theme-wrapper {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--p-white); color: black; z-index: 10;
+            clip-path: circle(0% at calc(100% - 4rem) 4rem); transition: clip-path 1.2s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+        .show-light #theme-wrapper { clip-path: circle(150% at calc(100% - 4rem) 4rem); }
+
+        /* MULTICOLOR GLOW ENGINE */
+        @keyframes glowFlow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+        .active-glow, .glow-hover:hover {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899) !important;
+            background-size: 200% 200% !important;
+            animation: glowFlow 2s linear infinite;
+            border: none !important; color: white !important;
+            box-shadow: 0 15px 45px rgba(139, 92, 246, 0.4);
+            transform: translateY(-8px) scale(1.02);
+        }
+        .glow-hover { transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
+
+        /* GLASS STYLES */
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .show-light .glass { background: rgba(0, 0, 0, 0.05); border: 1px solid rgba(0, 0, 0, 0.1); color: black; }
+
+        /* UI POSITIONING */
+        .sidebar-fixed { width: 85px; position: fixed; left: 2.5rem; top: 120px; bottom: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; border-radius: 40px; z-index: 100; }
+        .content-area { padding-left: 150px; padding-right: 60px; padding-top: 140px; }
+        .landing-mode .content-area { padding-left: 0; padding-right: 0; }
+        
+        #search-palette { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.85); backdrop-filter: blur(25px); display: none; padding-top: 10vh; }
+        #theater { position: fixed; inset: 0; z-index: 500; background: rgba(0,0,0,0.98); display: none; align-items: center; justify-content: center; backdrop-filter: blur(30px); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="show-dark landing-mode">
+    <div class="luxury-overlay"></div>
+
+    <div id="search-palette" onclick="toggleSearch(event)">
+        <div class="max-w-2xl mx-auto glass p-8 rounded-[3rem]" onclick="event.stopPropagation()">
+            <div class="flex items-center gap-4 border-b border-white/10 pb-4 mb-4">
+                <i data-lucide="search" class="text-blue-500"></i>
+                <input type="text" id="global-search-input" oninput="runGlobalSearch()" placeholder="Search Edrise..." class="bg-transparent w-full outline-none text-xl font-bold">
+            </div>
+            <div id="search-results" class="max-h-[40vh] overflow-y-auto no-scrollbar space-y-2"></div>
+        </div>
+    </div>
+
+    <div id="theater">
+        <button onclick="closeTheater()" class="absolute top-10 right-10 p-4 glass rounded-full"><i data-lucide="x"></i></button>
+        <div class="w-[90%] max-w-5xl aspect-video rounded-[2.5rem] overflow-hidden border border-white/10 shadow-2xl">
+            <iframe id="player" src="" class="w-full h-full" frameborder="0" allow="autoplay; fullscreen"></iframe>
+        </div>
+    </div>
+
+    <header class="fixed top-0 left-0 w-full p-10 flex justify-between items-center z-[150]">
+        <div class="logo-container cursor-pointer flex items-center" onclick="handleAdminTrigger()">
+            <svg width="40" height="40" viewBox="0 0 100 100" class="logo-svg text-white"><circle cx="50" cy="50" r="48" stroke="currentColor" stroke-width="4" fill="none"/><rect x="20" y="25" width="20" height="15" fill="currentColor"/><rect x="20" y="42.5" width="40" height="15" fill="currentColor"/><rect x="20" y="60" width="60" height="15" fill="currentColor"/></svg>
+            <span class="ml-3 font-black text-xl tracking-tighter logo-text">EDRISE</span>
+        </div>
+        <div class="flex gap-4">
+            <button onclick="toggleSearch()" class="p-4 glass rounded-2xl"><i data-lucide="command" class="w-5 h-5"></i></button>
+            <button onclick="togglePeepHole()" class="p-4 glass rounded-2xl"><i data-lucide="sun-moon" class="w-5 h-5"></i></button>
+        </div>
+    </header>
+
+    <nav id="main-sidebar" class="sidebar-fixed glass hidden">
+        <button onclick="navigateAll('landing')" class="p-4 hover:text-blue-500 transition"><i data-lucide="home"></i></button>
+        <button onclick="navigateAll('class-page')" class="p-4 hover:text-blue-500 transition"><i data-lucide="layout-grid"></i></button>
+        <button onclick="toggleProgress()" class="p-4 hover:text-orange-500 transition"><i data-lucide="flame"></i></button>
+    </nav>
+
+    <div class="absolute inset-0 bg-[#050505]"><main class="content-body h-screen overflow-y-auto no-scrollbar content-area"></main></div>
+    <div id="theme-wrapper"><main class="content-body h-screen overflow-y-auto no-scrollbar content-area"></main></div>
+
+    <div id="progress-modal" style="position:fixed; inset:0; z-index:600; background:rgba(0,0,0,0.9); display:none; padding:4rem; overflow-y:auto;" class="no-scrollbar">
+        <div class="max-w-4xl mx-auto glass p-12 rounded-[3.5rem] relative">
+            <button onclick="toggleProgress()" class="absolute top-8 right-8 p-4"><i data-lucide="x"></i></button>
+            <h2 class="text-5xl font-black mb-12">My Progress</h2>
+            <div id="progress-stats" class="grid grid-cols-2 gap-6"></div>
+        </div>
+    </div>
+
+    <div id="admin-panel" class="hidden fixed inset-0 z-[1000] bg-black/95 p-8 overflow-y-auto text-white">
+        <div class="max-w-xl mx-auto glass p-10 rounded-[3rem] mt-10">
+            <h2 class="text-2xl font-black mb-8">Deploy Resource</h2>
+            <div class="grid grid-cols-3 gap-2 mb-4">
+                <select id="adm-cls" onchange="upSub()" class="bg-white/5 p-4 rounded-xl outline-none"><option value="">Class</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select>
+                <select id="adm-sub" onchange="upCh()" class="bg-white/5 p-4 rounded-xl outline-none"><option value="">Sub</option></select>
+                <select id="adm-ch" class="bg-white/5 p-4 rounded-xl outline-none"><option value="">Ch</option></select>
+            </div>
+            <input type="text" id="res-url" placeholder="Resource URL" class="w-full bg-white/5 p-4 rounded-xl mb-4 outline-none">
+            <select id="res-type" class="w-full bg-white/5 p-4 rounded-xl mb-4 outline-none"><option value="video">Video</option><option value="note">PDF Note</option></select>
+            <input type="text" id="res-title" placeholder="Title" class="w-full bg-white/5 p-4 rounded-xl mb-6 outline-none">
+            <button onclick="saveRes()" class="w-full py-5 bg-blue-600 rounded-2xl font-black">SAVE</button>
+            <button onclick="closeAdmin()" class="w-full mt-4 text-white/20 text-xs">EXIT</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
